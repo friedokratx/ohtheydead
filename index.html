@@ -4,6 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Oh They Dead?</title>
+<meta name="description" content="Type a celebrity's name and find out if they're dead or alive. The Celebrity Pulse Checker!">
+<!-- Link preview for texts and social posts -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Oh They Dead?">
+<meta property="og:description" content="The Celebrity Pulse Checker. Type a name and find out.">
+<meta property="og:url" content="https://ohtheydead.com/">
+<meta property="og:image" content="https://ohtheydead.com/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Oh They Dead? The Celebrity Pulse Checker">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Browser tab and Home Screen icons -->
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oh They Dead?">
+<meta name="theme-color" content="#000080">
 <style>
   * { box-sizing: border-box; }
 
@@ -257,8 +275,102 @@
 
   .verdict-row {
     text-align: center;
-    margin: 15px 0;
+    margin: 12px 0;
+    padding: 14px 0 0;
+    border: 5px ridge #ffff00;
+    background-color: #000;
+    background-image:
+      radial-gradient(1px 1px at 12px 18px, #fff, transparent 2px),
+      radial-gradient(1px 1px at 47px 52px, #ff0, transparent 2px),
+      radial-gradient(1px 1px at 68px 9px, #0ff, transparent 2px),
+      radial-gradient(1px 1px at 30px 71px, #f0f, transparent 2px);
+    background-size: 80px 80px;
+    position: relative;
+    z-index: 60; /* stays readable in front of the falling stuff */
   }
+
+  /* Photo in a tacky frame, with looping sprites on both sides */
+  .photo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 4px;
+  }
+  .sprite {
+    flex: none;
+    width: 64px;
+    height: 76px;
+    margin: 0 8px;
+    background-repeat: no-repeat;
+    background-size: 128px 76px;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+    animation: sprite-flip 0.6s steps(2) infinite;
+  }
+  #spriteRight { animation-delay: -0.3s; }
+  @keyframes sprite-flip-small {
+    from { background-position: 0 0; }
+    to { background-position: -96px 0; }
+  }
+  @keyframes sprite-flip {
+    from { background-position: 0 0; }
+    to { background-position: -128px 0; }
+  }
+  #photoFrame {
+    position: relative;
+    z-index: 60;
+    background: #000;
+    padding: 4px;
+  }
+  #photoFrame.alive {
+    border: 10px solid #ff00ff;
+    border-image: linear-gradient(135deg, red, orange, yellow, lime, cyan, blue, magenta) 1;
+    box-shadow: 0 0 0 4px #ffff00;
+  }
+  #photoFrame.deceased {
+    border: 10px ridge #808080;
+    box-shadow: 0 0 0 4px #000;
+  }
+  #photo {
+    display: none;
+    width: auto;
+    height: auto;
+    max-width: 220px;
+    max-height: 240px;
+  }
+  #noPhoto {
+    display: none;
+    width: 130px;
+    padding: 28px 6px;
+    color: #00ff00;
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    text-align: center;
+  }
+  #photoCredit {
+    display: none;
+    text-align: center;
+    font-size: 11px;
+    color: #000080;
+    margin: 8px 0 2px;
+  }
+  .verdict-ribbon { margin-top: 12px; border-bottom: 0; }
+  .verdict-ribbon .marquee-inner { animation-duration: 9s; }
+
+  /* Full-screen pixel effects. Taps pass straight through. */
+  #fx {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    pointer-events: none;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+  #resultCard, #pickPanel { scroll-margin-top: 8px; }
 
   #verdictHeadline {
     font-family: "Impact", "Arial Black", sans-serif;
@@ -270,17 +382,32 @@
   }
   #verdictHeadline.alive {
     color: #00ff00;
-    text-shadow: 3px 3px 0 #008000, 6px 6px 0 #000;
+    text-shadow: 3px 3px 0 #0000ff;
+    animation: party-text 1.2s steps(1) infinite;
   }
+  @keyframes party-text {
+    0%   { color: #00ff00; transform: rotate(-2deg); }
+    20%  { color: #ffff00; transform: rotate(0deg) translateY(-3px); }
+    40%  { color: #00ffff; transform: rotate(2deg); }
+    60%  { color: #ff66ff; transform: rotate(0deg) translateY(-3px); }
+    80%  { color: #ff8000; transform: rotate(-2deg); }
+  }
+  /* Flaming text */
   #verdictHeadline.deceased {
-    color: #ff0000;
-    text-shadow: 3px 3px 0 #800000, 6px 6px 0 #000;
+    color: #ff2200;
+    text-shadow: 0 0 4px #ffff66, 0 -4px 5px #ffdd33, 2px -8px 7px #ff8800, -2px -13px 11px #ff2200;
+    animation: burning-text 0.45s steps(1) infinite;
+  }
+  @keyframes burning-text {
+    0%   { text-shadow: 0 0 4px #ffff66, 0 -4px 5px #ffdd33, 2px -8px 7px #ff8800, -2px -13px 11px #ff2200; }
+    33%  { text-shadow: 0 0 4px #ffff66, 1px -5px 5px #ffdd33, -2px -10px 8px #ff8800, 2px -16px 12px #ff2200; }
+    66%  { text-shadow: 0 0 4px #ffff66, -1px -3px 5px #ffdd33, 1px -9px 7px #ff8800, -1px -14px 13px #ff2200; }
   }
 
   #verdictSub {
     font-family: var(--font-comic);
     font-size: 16px;
-    color: #000080;
+    color: #ffff00;
     font-weight: bold;
   }
 
@@ -341,6 +468,49 @@
     font-size: 14px;
   }
   #wikiLink:hover { background: #800080; }
+
+  /* "Did you mean" lists */
+  #pickPanel {
+    display: none;
+    background: #ffffcc;
+    border: 4px ridge #ff00ff;
+    padding: 15px;
+    margin: 15px 0;
+  }
+  #otherPeople {
+    display: none;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 3px dashed #ff00ff;
+    text-align: center;
+  }
+  .people-heading {
+    font-family: var(--font-comic);
+    font-size: 16px;
+    font-weight: bold;
+    color: #ff0000;
+    margin-bottom: 8px;
+  }
+  .person-btn {
+    display: block;
+    width: 100%;
+    margin: 6px 0;
+    padding: 10px;
+    background: #c0c0c0;
+    border: 3px outset #ffffff;
+    color: #000;
+    font-family: var(--font-comic);
+    cursor: pointer;
+  }
+  .person-btn:active { border-style: inset; }
+  .person-name {
+    display: block;
+    color: #0000ff;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: underline;
+  }
+  .person-desc { display: block; font-size: 13px; margin-top: 2px; }
 
   /* Footer */
   footer {
@@ -408,10 +578,15 @@
     }
     #resultCard { padding: 12px; }
     #resultName { font-size: 24px; }
-    #verdictHeadline {
-      text-shadow: 2px 2px 0 currentColor, 3px 3px 0 #000;
-      letter-spacing: 1px;
+    #verdictHeadline { letter-spacing: 1px; }
+    .sprite {
+      width: 48px;
+      height: 57px;
+      margin: 0 6px;
+      background-size: 96px 57px;
+      animation-name: sprite-flip-small;
     }
+    #photo { max-width: 160px; max-height: 190px; }
     .detail-grid {
       grid-template-columns: 1fr; /* stack on phones */
       gap: 6px;
@@ -430,13 +605,17 @@
 
   /* Respect users who prefer reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    .rainbow-bar, .marquee-inner, .blink, .star {
+    .rainbow-bar, .marquee-inner, .blink, .star, .sprite,
+    #verdictHeadline.alive, #verdictHeadline.deceased {
       animation: none;
     }
+    .verdict-ribbon .marquee-inner { padding-left: 0; }
   }
 </style>
 </head>
 <body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <div class="rainbow-bar"></div>
 
@@ -459,8 +638,10 @@
     <button id="soundToggle" class="badge" style="cursor:pointer; font-family:var(--font-comic);" aria-label="Toggle sound effects">🔊 SOUND ON</button>
   </div>
 
-  <div class="counter-label">You are visitor number:</div>
-  <div class="counter" id="hitCounter">0000420</div>
+  <div id="counterBox">
+    <div class="counter-label">You are visitor number:</div>
+    <div class="counter" id="hitCounter">-------</div>
+  </div>
 
   <hr class="fancy">
 
@@ -479,20 +660,33 @@
 
   <div id="errorMsg"></div>
 
+  <div id="pickPanel"></div>
+
   <div id="resultCard">
     <div id="resultName"></div>
+    <div class="photo-row">
+      <div class="sprite" id="spriteLeft"></div>
+      <div id="photoFrame">
+        <img id="photo" alt="">
+        <div id="noPhoto">NO PHOTO<br>ON FILE<br>:-(</div>
+      </div>
+      <div class="sprite" id="spriteRight"></div>
+    </div>
+    <a id="photoCredit" target="_blank" rel="noreferrer">Photo: Wikimedia Commons</a>
     <div style="text-align:center;">
       <div id="statusBadge"></div>
     </div>
     <div class="verdict-row">
       <div id="verdictHeadline"></div>
       <div id="verdictSub"></div>
+      <div class="marquee verdict-ribbon"><div class="marquee-inner" id="verdictRibbon"></div></div>
     </div>
     <div class="detail-grid" id="detailGrid"></div>
     <div id="summaryText"></div>
     <div style="text-align:center;">
       <a id="wikiLink" target="_blank" rel="noreferrer">★ READ MORE ON WIKIPEDIA ★</a>
     </div>
+    <div id="otherPeople"></div>
   </div>
 
   <hr class="fancy">
@@ -512,38 +706,41 @@
 <div class="rainbow-bar"></div>
 
 <script>
-  document.getElementById('year').textContent = new Date().getFullYear();
+  // Shows 2027 now, then moves up by itself each new year
+  document.getElementById('year').textContent = Math.max(2027, new Date().getFullYear());
 
   // ===== Sound Effects =====
+  // The Price is Right losing horns + "Come on Down", hosted on the Internet Archive
+  const LOSE_URL = 'https://archive.org/download/tvtunes_31123/The%20Price%20is%20Right%20-%20Losing%20Horn.mp3';
+  const WIN_URL = 'https://archive.org/download/tvtunes_31243/The%20Price%20is%20Right%20-%20Come%20on%20Down.mp3';
+  // A split second of silence, used to unlock sound on iPhone and iPad (see primeSound)
+  const SILENCE = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  const CLIP_TIMEOUT_MS = 4000;
+  const WIN_CLIP_SECONDS = 5; // how much of the "not dead" clip to play
+  const FADE_SECONDS = 0.8;
+
   let soundEnabled = true;
   let audioCtx = null;
+  let soundToken = 0;
+  let clipTimer = null;
+  let cutoffTimer = null;
+  let synthNodes = [];
 
-  // Real audio files: The Price is Right losing horns + winning fanfare
-  // Hosted on the Internet Archive (CORS-friendly, reliable long-term)
-  const SAD_TROMBONE_URL = 'https://archive.org/download/tvtunes_31123/The%20Price%20is%20Right%20-%20Losing%20Horn.mp3';
-  const BELL_URL = 'https://archive.org/download/tvtunes_31243/The%20Price%20is%20Right%20-%20Come%20on%20Down.mp3';
-
-  // Pre-load audio elements
-  const sadTromboneAudio = new Audio(SAD_TROMBONE_URL);
-  sadTromboneAudio.preload = 'auto';
-  sadTromboneAudio.volume = 0.6;
-
-  const bellAudio = new Audio(BELL_URL);
-  bellAudio.preload = 'auto';
-  bellAudio.volume = 0.7;
-
-  // Log any audio loading errors to console for diagnostics
-  bellAudio.addEventListener('error', (e) => {
-    console.warn('Bell audio failed to load:', BELL_URL, bellAudio.error);
-  });
-  sadTromboneAudio.addEventListener('error', (e) => {
-    console.warn('Sad trombone audio failed to load:', SAD_TROMBONE_URL, sadTromboneAudio.error);
+  // One shared player, so two clips can never play over each other
+  const player = new Audio();
+  // These two never play. They only download the clips early where the browser allows it.
+  const preloaders = [LOSE_URL, WIN_URL].map(url => {
+    const a = new Audio();
+    a.preload = 'auto';
+    a.src = url;
+    return a;
   });
 
   const soundToggle = document.getElementById('soundToggle');
   soundToggle.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
     soundToggle.textContent = soundEnabled ? '🔊 SOUND ON' : '🔇 SOUND OFF';
+    if (!soundEnabled) stopSounds();
   });
 
   function getAudioCtx() {
@@ -552,28 +749,65 @@
       try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
       catch(e) { return null; }
     }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state !== 'running') {
+      const p = audioCtx.resume();
+      if (p && p.catch) p.catch(() => {});
+    }
     return audioCtx;
   }
 
-  // Play primary audio, fall back to synth if it fails
-  function playAudio(audioEl, fallbackFn) {
-    if (!soundEnabled) return;
-    try {
-      audioEl.currentTime = 0;
-      const playPromise = audioEl.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch((err) => {
-          console.warn('Audio playback failed, using synth fallback:', err);
-          if (fallbackFn) fallbackFn();
-        });
-      }
-    } catch(e) {
-      if (fallbackFn) fallbackFn();
-    }
+  function stopSounds() {
+    soundToken++;
+    clearTimeout(clipTimer);
+    clearInterval(cutoffTimer);
+    player.onplaying = null;
+    player.onerror = null;
+    player.pause();
+    synthNodes.forEach(n => { try { n.stop(); } catch(e) {} });
+    synthNodes = [];
   }
 
-  // Cheerful bell ding (synth fallback)
+  // Safari on iPhone and iPad only lets a page play sound if playback starts right when
+  // the user taps. The real clip plays later, after the lookup, so play silence on the
+  // same player during the tap. After that Safari lets this player switch clips.
+  function primeSound() {
+    stopSounds();
+    if (!soundEnabled) return;
+    getAudioCtx();
+    player.src = SILENCE;
+    const p = player.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  // Play a clip. If it fails or is too slow to start, use the synthesized sound instead.
+  // With maxSeconds, fade out and stop there. (iPhones ignore the fade and just stop.)
+  function playClip(url, volume, synthFn, maxSeconds) {
+    stopSounds();
+    if (!soundEnabled) return;
+    const token = soundToken;
+    const useSynth = (reason) => {
+      if (token !== soundToken) return;
+      console.warn('Clip did not play, using backup sound:', reason);
+      stopSounds();
+      synthFn();
+    };
+    player.onplaying = () => clearTimeout(clipTimer);
+    player.onerror = () => useSynth('load error');
+    clipTimer = setTimeout(() => useSynth('too slow'), CLIP_TIMEOUT_MS);
+    if (maxSeconds) {
+      cutoffTimer = setInterval(() => {
+        const left = maxSeconds - player.currentTime;
+        if (left <= 0) stopSounds();
+        else if (left < FADE_SECONDS) player.volume = volume * left / FADE_SECONDS;
+      }, 50);
+    }
+    player.src = url;
+    player.volume = volume;
+    const p = player.play();
+    if (p && p.catch) p.catch(useSynth);
+  }
+
+  // Cheerful bell ding (backup sound)
   function synthBell() {
     const ctx = getAudioCtx();
     if (!ctx) return;
@@ -595,10 +829,11 @@
       gain.connect(ctx.destination);
       osc.start(now + t.time);
       osc.stop(now + t.time + t.dur);
+      synthNodes.push(osc);
     });
   }
 
-  // Sad trombone (synth fallback) — descending wah-wah-wah-waaah
+  // Sad trombone (backup sound)
   function synthSadTrombone() {
     const ctx = getAudioCtx();
     if (!ctx) return;
@@ -626,154 +861,674 @@
     osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + noteDur*3 + finalDur + 0.1);
+    synthNodes.push(osc);
   }
 
-  function playBell() { playAudio(bellAudio, synthBell); }
-  function playSadTrombone() { playAudio(sadTromboneAudio, synthSadTrombone); }
-  // ==========================================
-  // ==========================================
+  function playAliveSound() { playClip(WIN_URL, 0.7, synthBell, WIN_CLIP_SECONDS); }
+  function playDeadSound() { playClip(LOSE_URL, 0.6, synthSadTrombone); }
 
-  // Fake hit counter that increments in localStorage so it feels real
-  try {
-    let hits = parseInt(localStorage.getItem('ohTheyDeadHits') || '420');
-    hits++;
-    localStorage.setItem('ohTheyDeadHits', String(hits));
-    document.getElementById('hitCounter').textContent = String(hits).padStart(7, '0');
-  } catch(e) {}
+  // ===== Tacky 90s effects =====
+  const calmMotion = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PIXEL_COLORS = {
+    K: '#000000', W: '#ffffff', G: '#c0c0c0', D: '#606060', Y: '#ffff00', R: '#ff0000', L: '#00aa00'
+  };
+  // Pixel art: one letter per pixel, "." is see-through. Two entries make a two-frame animation.
+  const SPRITES = {
+    skull: [[
+      '....KKKKKKKK....', '..KKWWWWWWWWKK..', '.KWWWWWWWWWWWWK.', '.KWWWWWWWWWWWWK.',
+      'KWWWWWWWWWWWWWWK', 'KWWKKKWWWWKKKWWK', 'KWKKKKKWWKKKKKWK', 'KWKKRKKWWKKRKKWK',
+      'KWKKKKKWWKKKKKWK', 'KWWKKKWWWWKKKWWK', '.KWWWWWKKWWWWWK.', '..KWWWWKKWWWWK..',
+      '...KWWWWWWWWK...', '...KWKWKKWKWK...', '...KWKWKKWKWK...', '...KWWWWWWWWK...',
+      '....KKKKKKKK....', '................', '................'
+    ], [
+      '....KKKKKKKK....', '..KKWWWWWWWWKK..', '.KWWWWWWWWWWWWK.', '.KWWWWWWWWWWWWK.',
+      'KWWWWWWWWWWWWWWK', 'KWWKKKWWWWKKKWWK', 'KWKKKKKWWKKKKKWK', 'KWKKRKKWWKKRKKWK',
+      'KWKKKKKWWKKKKKWK', 'KWWKKKWWWWKKKWWK', '.KWWWWWKKWWWWWK.', '..KWWWWKKWWWWK..',
+      '...KWWWWWWWWK...', '...KWKWKKWKWK...', '...KKKKKKKKKK...', '...KRRRRRRRRK...',
+      '...KWKWKKWKWK...', '...KWWWWWWWWK...', '....KKKKKKKK....'
+    ]],
+    tomb: [[
+      '....DDDDDDDD....', '..DDGGGGGGGGDD..', '.DGGGGGGGGGGGGD.', '.DGGGGGGGGGGGGD.',
+      'DGGGGGGGGGGGGGGD', 'DGGKKGGKGKKGGGGD', 'DGGKGKGKGKGKGGGD', 'DGGKKGGKGKKGGGGD',
+      'DGGKGKGKGKGGGGGD', 'DGGKGKGKGKGGGGGD', 'DGGGGGGGGGGGGGGD', 'DGGGGGGGGGGGGGGD',
+      'DGGGDDGGGGGGGGGD', 'DGGGGGGGGGDDGGGD', 'DGGGGGGGGGGGGGGD', 'LLLLLLLLLLLLLLLL'
+    ]],
+    smiley: [[
+      '.....KKKKKK.....', '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '.KYYYYYYYYYYYYK.',
+      '.KYYYYYYYYYYYYK.', 'KKKKKKKKKKKKKKKK', 'KYKWKKKYYKWKKKYK', 'KYKKKKKYYKKKKKYK',
+      'KYYKKKYYYYKKKYYK', 'KYYYYYYYYYYYYYYK', 'KYYKYYYYYYYYKYYK', '.KYYKYYYYYYKYYK.',
+      '.KYYYKKKKKKYYYK.', '..KYYYYYYYYYYK..', '...KKYYYYYYKK...', '.....KKKKKK.....',
+      '................', '................', '................'
+    ], [
+      '................', '................', '................',
+      '.....KKKKKK.....', '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '.KYYYYYYYYYYYYK.',
+      '.KYYYYYYYYYYYYK.', 'KKKKKKKKKKKKKKKK', 'KYKWKKKYYKWKKKYK', 'KYKKKKKYYKKKKKYK',
+      'KYYKKKYYYYKKKYYK', 'KYYKKKKKKKKKKYYK', 'KYYKWWWWWWWWKYYK', '.KYYKRRRRRRKYYK.',
+      '.KYYYKKKKKKYYYK.', '..KYYYYYYYYYYK..', '...KKYYYYYYKK...', '.....KKKKKK.....'
+    ]],
+    star: [[
+      '.......K.......', '......KYK......', '......KYK......', '.....KYYYK.....', 'KKKKKKYYYKKKKKK',
+      'KYYYYYYYYYYYYYK', '.KYYYYYYYYYYYK.', '..KYYYYYYYYYK..', '...KYYYYYYYK...', '...KYYYYYYYK...',
+      '..KYYYYKYYYYK..', '..KYYKK.KKYYK..', '.KYKK.....KKYK.', '.KK.........KK.'
+    ]]
+  };
+  const spriteCache = {};
 
+  // Returns a small canvas with every frame of a sprite side by side
+  function spriteSheet(name, tint) {
+    const key = name + (tint || '');
+    if (spriteCache[key]) return spriteCache[key];
+    const frames = SPRITES[name];
+    const w = frames[0][0].length, h = frames[0].length;
+    const sheet = document.createElement('canvas');
+    sheet.width = w * frames.length;
+    sheet.height = h;
+    const c = sheet.getContext('2d');
+    frames.forEach((rows, f) => rows.forEach((row, y) => {
+      for (let x = 0; x < w; x++) {
+        if (row[x] === '.') continue;
+        c.fillStyle = (row[x] === 'Y' && tint) || PIXEL_COLORS[row[x]];
+        c.fillRect(f * w + x, y, 1, 1);
+      }
+    }));
+    return (spriteCache[key] = { image: sheet, w: w, h: h, frames: frames.length });
+  }
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  const PARTY_COLORS = ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#00ffff', '#ff00ff', '#ffffff'];
+  const FIRE_COLORS = ['#880000', '#bb0000', '#dd1100', '#ff2200', '#ff4400', '#ff6600', '#ff8800', '#ffaa00', '#ffcc00', '#ffdd22', '#ffee55'];
+  const FX_FRAMES = 66;    // about five and a half seconds
+  const FX_FRAME_MS = 83;  // 12 frames a second, choppy like an old GIF
+  const fxCanvas = document.getElementById('fx');
+  let fxTimer = null;
+
+  function stopEffects() {
+    clearInterval(fxTimer);
+    fxTimer = null;
+    fxCanvas.style.display = 'none';
+  }
+
+  function startEffects(dead) {
+    stopEffects();
+    if (calmMotion) return;
+    // Draw tiny, then let CSS blow it up into big chunky pixels
+    const scale = Math.min(5, Math.max(3, Math.round(window.innerWidth / 160)));
+    const w = fxCanvas.width = Math.ceil(window.innerWidth / scale);
+    const h = fxCanvas.height = Math.ceil(window.innerHeight / scale);
+    const c = fxCanvas.getContext('2d');
+    c.imageSmoothingEnabled = false; // keep the pixels crisp
+    fxCanvas.style.display = 'block';
+    const drawFrame = dead ? deadScene(c, w, h) : aliveScene(c, w, h);
+    let frame = 0;
+    const tick = () => {
+      if (frame >= FX_FRAMES) { stopEffects(); return; }
+      c.clearRect(0, 0, w, h);
+      drawFrame(frame, frame > FX_FRAMES - 22);
+      frame++;
+    };
+    tick();
+    fxTimer = setInterval(tick, FX_FRAME_MS);
+  }
+
+  function drawSprite(c, sheet, frame, x, y, squash) {
+    const sw = Math.max(1, Math.round(sheet.w * (squash === undefined ? 1 : squash)));
+    c.drawImage(sheet.image, (frame % sheet.frames) * sheet.w, 0, sheet.w, sheet.h,
+      Math.round(x + (sheet.w - sw) / 2), Math.round(y), sw, sheet.h);
+  }
+
+  function makeFallers(w, h, count, sheets) {
+    const list = [];
+    for (let i = 0; i < count; i++) {
+      list.push({
+        sheet: sheets[i % sheets.length],
+        x: (i + Math.random() * 0.6) * (w / count) - 4,
+        y: -20 - Math.random() * h * 0.9,
+        speed: h / 34 + Math.random() * h / 50,
+        phase: Math.floor(Math.random() * 8)
+      });
+    }
+    return list;
+  }
+
+  // Flames along the bottom, with chomping skulls and tombstones raining down
+  function deadScene(c, w, h) {
+    const fh = Math.round(Math.min(h * 0.3, 60));
+    const heat = new Float32Array(w * fh);
+    const hottest = FIRE_COLORS.length;
+    const cooling = hottest / (fh * 0.55) * 2; // most flames burn out before the top
+    const fallers = makeFallers(w, h, Math.max(6, Math.round(w / 24)), [spriteSheet('skull'), spriteSheet('skull'), spriteSheet('tomb')]);
+    return (frame, ending) => {
+      fallers.forEach(f => {
+        f.y += f.speed;
+        if (f.y > h && !ending) f.y = -20 - Math.random() * 30;
+        drawSprite(c, f.sheet, Math.floor((frame + f.phase) / 3), f.x + ((frame + f.phase) % 8 < 4 ? 0 : 2), f.y);
+      });
+      for (let x = 0; x < w; x++) heat[(fh - 1) * w + x] = ending ? 0 : hottest;
+      for (let pass = 0; pass < 3; pass++) {
+        for (let y = 1; y < fh; y++) {
+          for (let x = 0; x < w; x++) {
+            const drift = Math.floor(Math.random() * 3) - 1;
+            const cool = Math.random() * cooling;
+            const to = (y - 1) * w + Math.min(w - 1, Math.max(0, x + drift));
+            heat[to] = Math.max(0, heat[y * w + x] - cool);
+          }
+        }
+      }
+      for (let y = 0; y < fh; y++) {
+        for (let x = 0; x < w; x++) {
+          const level = Math.ceil(heat[y * w + x]) - 1;
+          if (level < 0) continue;
+          c.fillStyle = FIRE_COLORS[level];
+          c.fillRect(x, h - fh + y, 1, 1);
+        }
+      }
+    };
+  }
+
+  // Fireworks and confetti, with spinning stars and smileys in sunglasses
+  function aliveScene(c, w, h) {
+    const sparks = [];
+    const confetti = [];
+    for (let i = 0; i < Math.round(w * 0.6); i++) {
+      confetti.push({ x: Math.random() * w, y: -Math.random() * h, speed: h / 60 + Math.random() * h / 50, color: pick(PARTY_COLORS), phase: i % 6 });
+    }
+    const stars = makeFallers(w, h, Math.max(5, Math.round(w / 28)), ['#ffff00', '#00ffff', '#ff66ff', '#66ff66'].map(t => spriteSheet('star', t)));
+    const smiley = spriteSheet('smiley');
+    const smileys = Math.max(3, Math.round(w / 40));
+    return (frame, ending) => {
+      if (frame % 5 === 0 && !ending) {
+        const x = w * (0.1 + Math.random() * 0.8), y = h * (0.08 + Math.random() * 0.5), color = pick(PARTY_COLORS);
+        for (let i = 0; i < 26; i++) {
+          const angle = i / 26 * Math.PI * 2, power = 2 + (i % 2) * 1.6;
+          sparks.push({ x: x, y: y, vx: Math.cos(angle) * power, vy: Math.sin(angle) * power, life: 13, color: i % 2 ? color : '#ffffff' });
+        }
+      }
+      confetti.forEach(p => {
+        p.y += p.speed;
+        if (p.y > h && !ending) p.y = -4;
+        c.fillStyle = p.color;
+        const flat = (frame + p.phase) % 6 < 3;
+        c.fillRect(Math.round(p.x), Math.round(p.y), flat ? 3 : 1, flat ? 1 : 3);
+      });
+      stars.forEach(s => {
+        s.y += s.speed;
+        if (s.y > h && !ending) s.y = -20;
+        drawSprite(c, s.sheet, 0, s.x, s.y, [1, 0.7, 0.3, 0.7][(frame + s.phase) >> 1 & 3]);
+      });
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx; s.y += s.vy; s.vy += 0.16; s.vx *= 0.94;
+        if (--s.life <= 0) { sparks.splice(i, 1); continue; }
+        c.fillStyle = s.color;
+        c.fillRect(Math.round(s.x), Math.round(s.y), s.life > 6 ? 2 : 1, s.life > 6 ? 2 : 1);
+      }
+      const sink = ending ? (frame - (FX_FRAMES - 22)) * 1.5 : Math.max(0, 24 - frame * 4);
+      for (let i = 0; i < smileys; i++) {
+        const hop = [0, 5, 8, 5][(frame + i * 2) % 4];
+        drawSprite(c, smiley, Math.floor(frame / 4) + i, (i + 0.5) * w / smileys - 8, h - 19 - hop + sink);
+      }
+    };
+  }
+
+  // The looping sprites on both sides of the photo
+  function setSideSprites(name) {
+    const sheet = spriteSheet(name);
+    const url = 'url(' + sheet.image.toDataURL() + ')';
+    ['spriteLeft', 'spriteRight'].forEach(id => { document.getElementById(id).style.backgroundImage = url; });
+  }
+
+  // ===== Visitor counter =====
+  // GitHub Pages can't store a number, so the shared count lives on Abacus, a free service.
+  // Each browser counts once a day. Reloading shows the current total without adding to it.
+  const COUNTER_API = 'https://abacus.jasoncameron.dev/';
+  const COUNTER_ID = '/ohtheydead.com/visits';
+
+  async function updateCounter() {
+    const now = new Date();
+    const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
+    let lastCounted = null;
+    try {
+      lastCounted = localStorage.getItem('ohTheyDeadLastCounted');
+      localStorage.removeItem('ohTheyDeadHits'); // left over from the old pretend counter
+    } catch(e) {}
+    // Only count visits to the real site, not copies opened from a computer
+    const isLiveSite = /^(www\.)?ohtheydead\.com$/.test(location.hostname);
+    const shouldCount = isLiveSite && lastCounted !== day;
+    try {
+      const res = await fetch(COUNTER_API + (shouldCount ? 'hit' : 'get') + COUNTER_ID);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const total = Number((await res.json()).value);
+      if (!(total > 0)) throw new Error('No count returned');
+      document.getElementById('hitCounter').textContent = String(total).padStart(7, '0');
+      if (shouldCount) {
+        try { localStorage.setItem('ohTheyDeadLastCounted', day); } catch(e) {}
+      }
+    } catch(err) {
+      console.warn('Visitor counter unavailable:', err);
+      hide('counterBox'); // better no number than a made-up one
+    }
+  }
+  updateCounter();
+
+  // ===== Page helpers =====
   const nameInput = document.getElementById('nameInput');
   const searchBtn = document.getElementById('searchBtn');
+  let busy = false;
+
   nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
   searchBtn.addEventListener('click', doSearch);
 
   function show(id) { document.getElementById(id).style.display = 'block'; }
   function hide(id) { document.getElementById(id).style.display = 'none'; }
-  function hideAll() { hide('loading'); hide('errorMsg'); hide('resultCard'); }
+  function hideAll() { hide('loading'); hide('errorMsg'); hide('pickPanel'); hide('resultCard'); }
   function showError(msg) {
     document.getElementById('errorMsg').textContent = '!!! ' + msg + ' !!!';
     show('errorMsg');
   }
 
-  function formatWikidate(raw) {
-    if (!raw) return null;
-    const m = raw.match(/([+-]?\d+)-(\d{2})-(\d{2})T/);
-    if (!m) return null;
-    const year = parseInt(m[1]);
-    const month = parseInt(m[2]);
-    const day = parseInt(m[3]);
-    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    if (month === 0) return String(year);
-    if (day === 0) return `${months[month-1]} ${year}`;
-    return `${months[month-1]} ${day}, ${year}`;
+  // ===== Wikipedia + Wikidata =====
+  const WIKIPEDIA = 'https://en.wikipedia.org/w/api.php';
+  const WIKIDATA = 'https://www.wikidata.org/w/api.php';
+  const HUMAN = 'Q5';
+  // Pages that only list people sharing a name: disambiguation, family names, given names
+  const NAME_PAGES = ['Q4167410', 'Q22808320', 'Q101352', 'Q202444', 'Q12308941', 'Q11879590', 'Q3409032'];
+
+  async function api(base, params) {
+    const all = Object.assign({ format: 'json', origin: '*' }, params);
+    const qs = Object.keys(all).map(k => k + '=' + encodeURIComponent(all[k])).join('&');
+    const res = await fetch(base + '?' + qs);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
   }
 
-  function calcAge(birthRaw, deathRaw) {
-    if (!birthRaw) return null;
-    const bm = birthRaw.match(/([+-]?\d+)-(\d{2})-(\d{2})T/);
-    if (!bm) return null;
-    const bYear = parseInt(bm[1]), bMonth = parseInt(bm[2]), bDay = parseInt(bm[3]);
-    let endDate;
-    if (deathRaw) {
-      const dm = deathRaw.match(/([+-]?\d+)-(\d{2})-(\d{2})T/);
-      if (dm) endDate = new Date(parseInt(dm[1]), parseInt(dm[2]) - 1, parseInt(dm[3]));
+  function pagesOf(data) {
+    const pages = data.query && data.query.pages;
+    return pages ? Object.keys(pages).map(k => pages[k]) : [];
+  }
+
+  async function getClaims(entityId, property) {
+    const data = await api(WIKIDATA, { action: 'wbgetclaims', entity: entityId, property: property });
+    if (data.error) throw new Error(data.error.info || data.error.code);
+    return (data.claims && data.claims[property]) || [];
+  }
+
+  function toCandidate(page) {
+    const props = page.pageprops || {};
+    return {
+      title: page.title,
+      description: page.description || '',
+      wikidataId: props.wikibase_item || null,
+      isDisambiguation: 'disambiguation' in props,
+      order: page.index || 0,
+      kind: null // 'person', 'name' (a list of people), or 'thing'
+    };
+  }
+
+  // Is this article about a real person? Wikidata lists what every article is about.
+  async function setKind(c) {
+    if (c.isDisambiguation) { c.kind = 'name'; return; }
+    if (!c.wikidataId) { c.kind = 'thing'; return; }
+    const claims = await getClaims(c.wikidataId, 'P31');
+    const types = claims
+      .filter(x => x.rank !== 'deprecated' && x.mainsnak.datavalue)
+      .map(x => x.mainsnak.datavalue.value.id);
+    if (types.indexOf(HUMAN) !== -1) c.kind = 'person';
+    else if (types.some(t => NAME_PAGES.indexOf(t) !== -1)) c.kind = 'name';
+    else c.kind = 'thing';
+  }
+
+  // Look up the exact title (which follows nicknames like "MLK") and the top search results
+  async function findCandidates(name) {
+    const pageInfo = { prop: 'pageprops|description', ppprop: 'wikibase_item|disambiguation' };
+    const results = await Promise.all([
+      api(WIKIPEDIA, Object.assign({ action: 'query', titles: name, redirects: 1 }, pageInfo)),
+      api(WIKIPEDIA, Object.assign({
+        action: 'query', generator: 'search', gsrsearch: name, gsrnamespace: 0, gsrlimit: 10
+      }, pageInfo))
+    ]);
+    const exactPage = pagesOf(results[0]).filter(p => !('missing' in p) && !('invalid' in p) && p.ns === 0)[0];
+    const exact = exactPage ? toCandidate(exactPage) : null;
+    const others = pagesOf(results[1]).map(toCandidate)
+      .sort((a, b) => a.order - b.order)
+      .filter(c => !exact || c.title !== exact.title);
+    const list = exact ? [exact].concat(others) : others;
+
+    let failures = 0;
+    await Promise.all(list.map(c => setKind(c).catch(() => { failures++; c.kind = 'unknown'; })));
+    if (failures && failures === list.length) throw new Error('Wikidata lookups failed');
+    return { exact: exact, people: list.filter(c => c.kind === 'person') };
+  }
+
+  async function getSpellingSuggestion(name) {
+    const data = await api(WIKIPEDIA, {
+      action: 'query', list: 'search', srsearch: name, srlimit: 1, srinfo: 'suggestion', srprop: ''
+    });
+    return (data.query && data.query.searchinfo && data.query.searchinfo.suggestion) || null;
+  }
+
+  // ===== Matching what was typed to a person =====
+  function normalizeName(s) {
+    const plain = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[-–]/g, ' ').replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    return plain || s.toLowerCase().trim();
+  }
+
+  function withoutParens(title) { return title.replace(/\s*\([^)]*\)$/, ''); }
+
+  function editDistance(a, b) {
+    let prev = [];
+    for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = row;
     }
-    if (!endDate) endDate = new Date();
-    let age = endDate.getFullYear() - bYear;
-    const monthDiff = (endDate.getMonth() + 1) - bMonth;
-    if (monthDiff < 0 || (monthDiff === 0 && endDate.getDate() < bDay)) age--;
-    return age > 0 ? String(age) : null;
+    return prev[b.length];
   }
 
-  async function doSearch() {
-    const name = nameInput.value.trim();
-    if (!name) return;
-    hideAll(); show('loading'); searchBtn.disabled = true;
+  // True if every word typed appears in the title, allowing for small typos
+  function looksLike(typed, title) {
+    const words = normalizeName(withoutParens(title)).split(' ');
+    return normalizeName(typed).split(' ').every(t => {
+      const allowed = t.length >= 10 ? 3 : t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0;
+      return words.some(w => editDistance(t, w) <= allowed);
+    });
+  }
+
+  function choosePerson(typed, found) {
+    if (found.exact && found.exact.kind === 'person') return found.exact;
+    const same = found.people.filter(p => normalizeName(withoutParens(p.title)) === normalizeName(typed))[0];
+    if (same) return same;
+    // "Titanic" is a ship, so don't guess at people who happen to have that word in their name
+    if (found.exact && found.exact.kind === 'thing') return null;
+    return found.people.filter(p => looksLike(typed, p.title))[0] || null;
+  }
+
+  // ===== Dates =====
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  // Wikidata precision: 11 = day, 10 = month, 9 = year, 8 = decade, 7 = century
+  function parseDate(value) {
+    const m = value.time.match(/^([+-])(\d+)-(\d{2})-(\d{2})T/);
+    if (!m) return null;
+    const p = value.precision;
+    return {
+      year: parseInt(m[2], 10) * (m[1] === '-' ? -1 : 1),
+      month: p >= 10 ? parseInt(m[3], 10) : 0,
+      day: p >= 11 ? parseInt(m[4], 10) : 0,
+      precision: p
+    };
+  }
+
+  // People can have several dates on file. Use the one Wikidata prefers, then the most precise.
+  function bestDate(claims) {
+    const usable = claims.filter(c => c.rank !== 'deprecated' && c.mainsnak.datavalue);
+    const preferred = usable.filter(c => c.rank === 'preferred');
+    const dates = (preferred.length ? preferred : usable)
+      .map(c => parseDate(c.mainsnak.datavalue.value)).filter(Boolean);
+    return dates.sort((a, b) => b.precision - a.precision)[0] || null;
+  }
+
+  function formatDate(d) {
+    if (!d || d.precision < 7) return null;
+    const y = Math.abs(d.year);
+    const era = d.year < 0 ? ' BC' : '';
+    if (d.precision === 7) {
+      const c = Math.ceil(y / 100);
+      const suffix = (c % 100 >= 11 && c % 100 <= 13) ? 'th' : (['th', 'st', 'nd', 'rd'][c % 10] || 'th');
+      return c + suffix + ' century' + era;
+    }
+    if (d.precision === 8) return Math.floor(y / 10) * 10 + 's' + era;
+    if (d.month && d.day) return MONTHS[d.month - 1] + ' ' + d.day + ', ' + y + era;
+    if (d.month) return MONTHS[d.month - 1] + ' ' + y + era;
+    return y + era;
+  }
+
+  function today() {
+    const t = new Date();
+    return { year: t.getFullYear(), month: t.getMonth() + 1, day: t.getDate(), precision: 11 };
+  }
+
+  // Age between two dates. When only a year or month is known, gives both possible ages.
+  function ageBetween(birth, end) {
+    if (!birth || !end || birth.precision < 9 || end.precision < 9) return null;
+    let years = end.year - birth.year;
+    if (birth.year < 0 && end.year > 0) years--; // there was no year 0
+    const either = years > 0 ? (years - 1) + ' or ' + years : String(years);
+    if (years < 0) return null;
+    if (!birth.month || !end.month) return either;
+    if (birth.month === end.month && (!birth.day || !end.day)) return either;
+    const hadBirthday = end.month > birth.month || (end.month === birth.month && end.day >= birth.day);
+    if (!hadBirthday) years--;
+    return years < 0 ? null : String(years);
+  }
+
+  // ===== Dead or alive? =====
+  function yearFromCategories(cats, word) {
+    for (let i = 0; i < cats.length; i++) {
+      const m = cats[i].match(new RegExp('^(\\d{1,4})( bc)? ' + word + '$'));
+      if (m) return { year: parseInt(m[1], 10) * (m[2] ? -1 : 1), month: 0, day: 0, precision: 9 };
+    }
+    return null;
+  }
+
+  function getVerdict(cats, birthClaims, deathClaims) {
+    const birth = bestDate(birthClaims) || yearFromCategories(cats, 'births');
+    const death = bestDate(deathClaims) || yearFromCategories(cats, 'deaths');
+    const saysLiving = cats.indexOf('living people') !== -1;
+    const saysDead = cats.some(c =>
+      /^\d{1,4}s?( bc)? deaths$/.test(c) ||
+      /^\d+(st|nd|rd|th)-century( bc)? deaths$/.test(c) ||
+      /^(year|date|place) of death (missing|unknown|uncertain)$/.test(c));
+    // A death with no known date is still a death ("somevalue" is Wikidata for "unknown")
+    const hasDeathClaim = deathClaims.some(c => c.rank !== 'deprecated' && c.mainsnak.snaktype !== 'novalue');
+    const tooOld = !!birth && today().year - birth.year > 120;
+    const dead = !saysLiving && (saysDead || hasDeathClaim || tooOld);
+    return {
+      dead: dead,
+      born: formatDate(birth),
+      died: dead ? (formatDate(death) || 'date unknown') : null,
+      age: ageBetween(birth, dead ? death : today())
+    };
+  }
+
+  // First few sentences, without splitting on "Jr." or initials. Written without regex
+  // lookbehind, which stops the whole page from loading on iOS before 16.4.
+  function firstSentences(text, count) {
+    const breaks = /[.!?]["'”’)]*\s+/g;
+    const abbreviation = /(^|[\s(."“])([A-Z]|Jr|Sr|Dr|Mr|Mrs|Ms|St|Lt|Col|Gen|Sgt|Capt|Rev|Prof|Hon|No|vs|c|ca)$/;
+    let start = 0, found = 0, m;
+    while ((m = breaks.exec(text))) {
+      const before = text.slice(start, m.index);
+      const next = text.charAt(m.index + m[0].length);
+      if (text.charAt(m.index) === '.' && abbreviation.test(before)) continue;
+      if (next && next === next.toLowerCase() && next !== next.toUpperCase()) continue;
+      start = m.index + m[0].length;
+      if (++found === count) return text.slice(0, start).trim();
+    }
+    return text.trim();
+  }
+
+  // ===== Search =====
+  async function whileLoading(work) {
+    if (busy) return;
+    busy = true;
+    searchBtn.disabled = true;
+    primeSound(); // must happen during the tap, before any waiting
+    stopEffects();
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) nameInput.blur(); // put the keyboard away
+    hideAll();
+    show('loading');
     try {
-      const searchRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(name)}&format=json&origin=*&srlimit=1`);
-      const searchData = await searchRes.json();
-      if (!searchData.query.search.length) {
-        hide('loading'); showError(`No Wikipedia article found for "${name}"`); searchBtn.disabled = false; return;
-      }
-      const pageTitle = searchData.query.search[0].title;
-
-      const pageRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(pageTitle)}&prop=extracts|pageprops|categories&exintro=true&explaintext=true&cllimit=100&format=json&origin=*`);
-      const pageData = await pageRes.json();
-      const page = Object.values(pageData.query.pages)[0];
-      if (!page || page.missing) {
-        hide('loading'); showError(`Could not load article for "${name}"`); searchBtn.disabled = false; return;
-      }
-
-      const extract = page.extract || '';
-      const categories = page.categories || [];
-      const wikidataId = page.pageprops && page.pageprops.wikibase_item;
-
-      let birthRaw = null, deathRaw = null;
-      if (wikidataId) {
-        const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${wikidataId}&props=claims&format=json&origin=*`);
-        const wdData = await wdRes.json();
-        const claims = wdData.entities && wdData.entities[wikidataId] && wdData.entities[wikidataId].claims;
-        if (claims) {
-          birthRaw = claims.P569 && claims.P569[0] && claims.P569[0].mainsnak.datavalue && claims.P569[0].mainsnak.datavalue.value.time;
-          deathRaw = claims.P570 && claims.P570[0] && claims.P570[0].mainsnak.datavalue && claims.P570[0].mainsnak.datavalue.value.time;
-        }
-      }
-
+      const showResult = await work();
       hide('loading');
-      renderResult(page.title, extract, categories, birthRaw, deathRaw);
+      showResult();
     } catch(err) {
-      hide('loading'); showError('Could not reach Wikipedia. Check your internet connection!');
+      hideAll();
+      showError('Could not reach Wikipedia. Check your internet connection!');
       console.error(err);
     }
+    busy = false;
     searchBtn.disabled = false;
   }
 
-  function renderResult(title, extract, categories, birthRaw, deathRaw) {
-    const catNames = categories.map(c => c.title.toLowerCase());
-    const isDeceased = !!deathRaw || catNames.some(c => /\d{4} deaths/.test(c) || c.includes('deaths in') || c.includes('deceased'));
+  function doSearch() {
+    const typed = nameInput.value.replace(/[|#<>[\]{}_]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!typed) return;
+    whileLoading(async () => {
+      let found = await findCandidates(typed);
+      let person = choosePerson(typed, found);
 
-    const born = formatWikidate(birthRaw);
-    const died = isDeceased ? (formatWikidate(deathRaw) || 'date unknown') : null;
-    const age = calcAge(birthRaw, isDeceased ? deathRaw : null);
+      if (!person && !(found.exact && found.exact.kind === 'thing')) {
+        const suggestion = await getSpellingSuggestion(typed).catch(() => null);
+        if (suggestion) {
+          const retry = await findCandidates(suggestion);
+          const match = choosePerson(suggestion, retry);
+          if (match || !found.people.length) { found = retry; person = match; }
+        }
+      }
 
-    const sentences = extract.split(/(?<=[.!?])\s+/).filter(s => s.length > 30);
-    const summary = sentences.slice(0, 3).join(' ');
+      if (person) {
+        const sameName = found.people.filter(p => p !== person && looksLike(typed, p.title));
+        return loadPerson(person, sameName);
+      }
+      const isThing = found.exact && found.exact.kind === 'thing';
+      if (found.people.length) {
+        const heading = isThing
+          ? '"' + found.exact.title + '" isn\'t a person! Did you mean...'
+          : 'Who did you mean?';
+        return () => { showPeople('pickPanel', heading, found.people); show('pickPanel'); bringIntoView('pickPanel'); };
+      }
+      return () => showError(isThing
+        ? '"' + found.exact.title + '" isn\'t a person. Try a celebrity\'s name'
+        : 'Could not find a person named "' + typed + '"');
+    });
+  }
 
+  // Fetch one person's details. Resolves to a function that shows them.
+  async function loadPerson(person, sameName) {
+    const results = await Promise.all([
+      api(WIKIPEDIA, {
+        action: 'query', titles: person.title, prop: 'extracts|categories|pageimages',
+        exintro: 1, explaintext: 1, cllimit: 'max',
+        piprop: 'thumbnail|name', pithumbsize: 330 // one of Wikimedia's standard sizes
+      }),
+      getClaims(person.wikidataId, 'P569'), // date of birth
+      getClaims(person.wikidataId, 'P570')  // date of death
+    ]);
+    const page = pagesOf(results[0])[0];
+    if (!page || 'missing' in page) throw new Error('Article not found: ' + person.title);
+    const cats = (page.categories || []).map(c => c.title.replace(/^Category:/, '').toLowerCase());
+    const verdict = getVerdict(cats, results[1], results[2]);
+    return () => renderResult(page, verdict, sameName);
+  }
+
+  function showPeople(containerId, heading, people) {
+    const box = document.getElementById(containerId);
+    box.textContent = '';
+    const h = document.createElement('div');
+    h.className = 'people-heading';
+    h.textContent = heading;
+    box.appendChild(h);
+    people.slice(0, 5).forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'person-btn';
+      const name = document.createElement('span');
+      name.className = 'person-name';
+      name.textContent = p.title;
+      btn.appendChild(name);
+      if (p.description) {
+        const desc = document.createElement('span');
+        desc.className = 'person-desc';
+        desc.textContent = p.description;
+        btn.appendChild(desc);
+      }
+      btn.addEventListener('click', () => {
+        whileLoading(() => loadPerson(p, people.filter(x => x !== p)));
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function showPhoto(page) {
+    const img = document.getElementById('photo');
+    const none = document.getElementById('noPhoto');
+    const credit = document.getElementById('photoCredit');
+    const useNone = () => { img.style.display = 'none'; credit.style.display = 'none'; none.style.display = 'block'; };
+    img.onerror = null;
+    img.removeAttribute('src');
+    if (!page.thumbnail) { useNone(); return; }
+    none.style.display = 'none';
+    img.onerror = useNone;
+    img.alt = 'Photo of ' + page.title;
+    img.width = page.thumbnail.width; // reserves the space so the page doesn't jump
+    img.height = page.thumbnail.height;
+    img.src = page.thumbnail.source;
+    img.style.display = 'block';
+    credit.style.display = page.pageimage ? 'block' : 'none';
+    credit.href = 'https://en.wikipedia.org/wiki/File:' + encodeURIComponent(page.pageimage || '');
+  }
+
+  function bringIntoView(id) {
+    document.getElementById(id).scrollIntoView({ behavior: calmMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function renderResult(page, verdict, sameName) {
+    const title = page.title;
+    const extract = page.extract || '';
+    const cls = verdict.dead ? 'deceased' : 'alive';
     document.getElementById('resultName').textContent = title;
 
+    showPhoto(page);
+    document.getElementById('photoFrame').className = cls;
+    setSideSprites(verdict.dead ? 'skull' : 'smiley');
+    document.getElementById('verdictRibbon').textContent = verdict.dead
+      ? '★ R.I.P. ★ GONE BUT NOT FORGOTTEN ★ R.I.P. ★'
+      : '★ STILL KICKING!!! ★ WOOHOO!!! ★ PARTY ON!!! ★';
+
     const badge = document.getElementById('statusBadge');
-    badge.textContent = isDeceased ? '☠ DECEASED ☠' : '♥ LIVING ♥';
-    badge.className = isDeceased ? 'deceased' : 'alive';
+    badge.textContent = verdict.dead ? '☠ DECEASED ☠' : '♥ LIVING ♥';
+    badge.className = cls;
 
     const headline = document.getElementById('verdictHeadline');
-    headline.textContent = isDeceased ? 'OH THEY DEAD' : 'OH THEY NOT DEAD';
-    headline.className = isDeceased ? 'deceased' : 'alive';
+    headline.textContent = verdict.dead ? 'OH THEY DEAD' : 'OH THEY NOT DEAD';
+    headline.className = cls;
 
-    let sub = '';
-    if (isDeceased && died) sub += `Died ${died}`;
-    else if (born) sub += `Born ${born}`;
-    if (age) sub += (sub ? ' · ' : '') + `Age ${age}`;
-    document.getElementById('verdictSub').textContent = sub;
+    const sub = [];
+    if (verdict.dead) sub.push('Died ' + verdict.died);
+    else if (verdict.born) sub.push('Born ' + verdict.born);
+    if (verdict.age) sub.push('Age ' + verdict.age);
+    document.getElementById('verdictSub').textContent = sub.join(' · ');
 
     const details = [
-      { label: 'Born', value: born || '—' },
-      { label: isDeceased ? 'Died' : 'Status', value: isDeceased ? (died || '—') : 'Living' },
-      { label: isDeceased ? 'Age at Death' : 'Age', value: age || '—' },
+      { label: 'Born', value: verdict.born || 'Unknown' },
+      { label: verdict.dead ? 'Died' : 'Status', value: verdict.dead ? verdict.died : 'Living' },
+      { label: verdict.dead ? 'Age at Death' : 'Age', value: verdict.age || 'Unknown' },
       { label: 'Source', value: 'Wikipedia / Wikidata' },
     ];
     document.getElementById('detailGrid').innerHTML = details.map(d =>
       `<div class="detail-cell"><div class="detail-label">${d.label}</div><div class="detail-value">${d.value}</div></div>`
     ).join('');
 
-    document.getElementById('summaryText').textContent = summary;
-    document.getElementById('wikiLink').href = `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`;
-    show('resultCard');
+    document.getElementById('summaryText').textContent = firstSentences(extract, 3);
+    document.getElementById('wikiLink').href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title.replace(/ /g, '_'));
 
-    // Play sound based on status
-    if (isDeceased) {
-      playSadTrombone();
+    if (sameName.length) {
+      showPeople('otherPeople', 'Not who you meant?', sameName);
+      show('otherPeople');
     } else {
-      playBell();
+      hide('otherPeople');
     }
+    show('resultCard');
+    bringIntoView('resultCard');
+    startEffects(verdict.dead);
+
+    if (verdict.dead) playDeadSound();
+    else playAliveSound();
   }
 </script>
 </body>

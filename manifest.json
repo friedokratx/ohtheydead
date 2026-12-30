@@ -1,0 +1,12 @@
+{
+  "name": "Oh They Dead?",
+  "short_name": "Oh They Dead?",
+  "description": "The Celebrity Pulse Checker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#000080",
+  "theme_color": "#000080",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -10,14 +10,14 @@
 <meta property="og:title" content="Oh They Dead?">
 <meta property="og:description" content="The Celebrity Pulse Checker. Type a name and find out.">
 <meta property="og:url" content="https://ohtheydead.com/">
-<meta property="og:image" content="https://ohtheydead.com/preview.png">
+<meta property="og:image" content="https://ohtheydead.com/preview.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Oh They Dead? The Celebrity Pulse Checker">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Browser tab and Home Screen icons -->
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png?v=2">
+<link rel="apple-touch-icon" href="icon.png?v=2">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Oh They Dead?">
@@ -268,9 +268,9 @@
     border-color: #008000;
   }
   #statusBadge.deceased {
-    background: #000;
-    color: #ff0000;
-    border-color: #800000;
+    background: #000066;
+    color: #99ddff;
+    border-color: #3399ff;
   }
 
   .verdict-row {
@@ -392,17 +392,32 @@
     60%  { color: #ff66ff; transform: rotate(0deg) translateY(-3px); }
     80%  { color: #ff8000; transform: rotate(-2deg); }
   }
-  /* Flaming text */
+  /* Dripping blue text */
   #verdictHeadline.deceased {
-    color: #ff2200;
-    text-shadow: 0 0 4px #ffff66, 0 -4px 5px #ffdd33, 2px -8px 7px #ff8800, -2px -13px 11px #ff2200;
-    animation: burning-text 0.45s steps(1) infinite;
+    color: #66ccff;
+    margin-bottom: 22px;
+    text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000, 0 3px 0 #3399ff, 0 6px 0 #0055cc;
+    animation: dripping-text 1.6s steps(1) infinite;
   }
-  @keyframes burning-text {
-    0%   { text-shadow: 0 0 4px #ffff66, 0 -4px 5px #ffdd33, 2px -8px 7px #ff8800, -2px -13px 11px #ff2200; }
-    33%  { text-shadow: 0 0 4px #ffff66, 1px -5px 5px #ffdd33, -2px -10px 8px #ff8800, 2px -16px 12px #ff2200; }
-    66%  { text-shadow: 0 0 4px #ffff66, -1px -3px 5px #ffdd33, 1px -9px 7px #ff8800, -1px -14px 13px #ff2200; }
+  @keyframes dripping-text {
+    0%   { text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000, 0 2px 0 #3399ff, 0 4px 0 #0055cc; }
+    33%  { text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000, 0 3px 0 #3399ff, 0 7px 0 #0055cc; }
+    66%  { text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000, 0 5px 0 #3399ff, 0 10px 0 #0055cc; }
   }
+  /* Heart monitor that sits behind the headline */
+  #monitor {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+  #verdictHeadline, #verdictSub, .verdict-ribbon { position: relative; }
+  #resultName { position: relative; z-index: 60; } /* stays in front of the clouds */
 
   #verdictSub {
     font-family: var(--font-comic);
@@ -677,6 +692,7 @@
       <div id="statusBadge"></div>
     </div>
     <div class="verdict-row">
+      <canvas id="monitor" aria-hidden="true"></canvas>
       <div id="verdictHeadline"></div>
       <div id="verdictSub"></div>
       <div class="marquee verdict-ribbon"><div class="marquee-inner" id="verdictRibbon"></div></div>
@@ -870,28 +886,44 @@
   // ===== Tacky 90s effects =====
   const calmMotion = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PIXEL_COLORS = {
-    K: '#000000', W: '#ffffff', G: '#c0c0c0', D: '#606060', Y: '#ffff00', R: '#ff0000', L: '#00aa00'
+    K: '#000000', W: '#ffffff', Y: '#ffff00', R: '#ff0000', L: '#00bb00', P: '#ff66cc',
+    B: '#3399ff', C: '#99ddff', N: '#998844', Q: '#bb7799'
   };
   // Pixel art: one letter per pixel, "." is see-through. Two entries make a two-frame animation.
   const SPRITES = {
-    skull: [[
-      '....KKKKKKKK....', '..KKWWWWWWWWKK..', '.KWWWWWWWWWWWWK.', '.KWWWWWWWWWWWWK.',
-      'KWWWWWWWWWWWWWWK', 'KWWKKKWWWWKKKWWK', 'KWKKKKKWWKKKKKWK', 'KWKKRKKWWKKRKKWK',
-      'KWKKKKKWWKKKKKWK', 'KWWKKKWWWWKKKWWK', '.KWWWWWKKWWWWWK.', '..KWWWWKKWWWWK..',
-      '...KWWWWWWWWK...', '...KWKWKKWKWK...', '...KWKWKKWKWK...', '...KWWWWWWWWK...',
-      '....KKKKKKKK....', '................', '................'
+    // Crying smiley
+    sad: [[
+      '.....KKKKKK.....', '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '.KYYKYYYYYYKYYK.',
+      '.KYKYYYYYYYYKYK.', 'KYYYKKYYYYKKYYYK', 'KYYYKKYYYYKKYYYK', 'KYYYBBYYYYBBYYYK',
+      'KYYYCBYYYYBCYYYK', 'KYYYBBYYYYBBYYYK', 'KYYYBCKKKKCBYYYK', '.KYYBKYYYYKBYYK.',
+      '.KYYKYYYYYYKYYK.', '..KYYYYYYYYYYK..', '...KKYYYYYYKK...', '.....KKKKKK.....',
+      '................', '................', '................'
     ], [
-      '....KKKKKKKK....', '..KKWWWWWWWWKK..', '.KWWWWWWWWWWWWK.', '.KWWWWWWWWWWWWK.',
-      'KWWWWWWWWWWWWWWK', 'KWWKKKWWWWKKKWWK', 'KWKKKKKWWKKKKKWK', 'KWKKRKKWWKKRKKWK',
-      'KWKKKKKWWKKKKKWK', 'KWWKKKWWWWKKKWWK', '.KWWWWWKKWWWWWK.', '..KWWWWKKWWWWK..',
-      '...KWWWWWWWWK...', '...KWKWKKWKWK...', '...KKKKKKKKKK...', '...KRRRRRRRRK...',
-      '...KWKWKKWKWK...', '...KWWWWWWWWK...', '....KKKKKKKK....'
+      '................', '................', '................', '.....KKKKKK.....',
+      '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '.KYYKYYYYYYKYYK.', '.KYKYYYYYYYYKYK.',
+      'KYYYKKYYYYKKYYYK', 'KYYYKKYYYYKKYYYK', 'KYYYCBYYYYBCYYYK', 'KYYYBBKKKKBBYYYK',
+      'KYYYBKRRRRKBYYYK', 'KYYYBKRRRRKBYYYK', '.KYYCBKKKKBCYYK.', '.KYYBBYYYYBBYYK.',
+      '..KYYYYYYYYYYK..', '...KKYYYYYYKK...', '.....KKKKKK.....'
     ]],
-    tomb: [[
-      '....DDDDDDDD....', '..DDGGGGGGGGDD..', '.DGGGGGGGGGGGGD.', '.DGGGGGGGGGGGGD.',
-      'DGGGGGGGGGGGGGGD', 'DGGKKGGKGKKGGGGD', 'DGGKGKGKGKGKGGGD', 'DGGKKGGKGKKGGGGD',
-      'DGGKGKGKGKGGGGGD', 'DGGKGKGKGKGGGGGD', 'DGGGGGGGGGGGGGGD', 'DGGGGGGGGGGGGGGD',
-      'DGGGDDGGGGGGGGGD', 'DGGGGGGGGGDDGGGD', 'DGGGGGGGGGGGGGGD', 'LLLLLLLLLLLLLLLL'
+    // Flower in three stages: fresh, drooping, wilted
+    flower: [[
+      '......KKK.......', '....KKPPPKK.....', '...KPPPPPPPK....', '...KPPYYYPPK....',
+      '...KPPYYYPPK....', '...KPPPPPPPK....', '....KKPPPKK.....', '......KLK.......',
+      '......KLK.......', '..KK..KLK..KK...', '..KLKKKLKKKLK...', '..KLLKLLLKLLK...',
+      '...KLLLLLLLK....', '....KKLLLKK.....', '......KLK.......', '......KLK.......',
+      '......KLK.......', '......KLK.......', '......KLK.......'
+    ], [
+      '................', '................', '................', '......KKKK......',
+      '.....KLLLLK.....', '.....KLKKLLK....', '....KLK.KKKKKK..', '....KLK.KPPPPPK.',
+      '....KLKKPPPPPPPK', '....KLKKPPYYYPPK', '....KLKKPPYYYPPK', '....KLK.KPPPPPK.',
+      '.KK.KLK..KKKKK..', '.KLKKLK.........', '.KLLKLK.........', '..KLLLK.........',
+      '...KLLK.........', '....KLK.........', '....KLK.........'
+    ], [
+      '................', '................', '................', '................',
+      '................', '................', '.....KKKK.......', '....KNNNNK......',
+      '...KNKKKNNK.....', '...KNK..KNNK....', '...KNK...KNK....', '...KNK..KKKKK...',
+      '...KNK.KQQQQQK..', '...KNK.KQYYYQK..', '...KNK.KQQQQQK..', '...KNK..KKKKK...',
+      '.KKKNK..........', '.KNNNK.....QQ...', '..KKNK.QQ.....QQ'
     ]],
     smiley: [[
       '.....KKKKKK.....', '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '.KYYYYYYYYYYYYK.',
@@ -914,7 +946,8 @@
   };
   const spriteCache = {};
 
-  // Returns a small canvas with every frame of a sprite side by side
+  // Returns a small canvas with every frame of a sprite side by side.
+  // A tint recolors the yellow of a star or the pink of a flower.
   function spriteSheet(name, tint) {
     const key = name + (tint || '');
     if (spriteCache[key]) return spriteCache[key];
@@ -927,7 +960,7 @@
     frames.forEach((rows, f) => rows.forEach((row, y) => {
       for (let x = 0; x < w; x++) {
         if (row[x] === '.') continue;
-        c.fillStyle = (row[x] === 'Y' && tint) || PIXEL_COLORS[row[x]];
+        c.fillStyle = (tint && row[x] === (name === 'flower' ? 'P' : 'Y')) ? tint : PIXEL_COLORS[row[x]];
         c.fillRect(f * w + x, y, 1, 1);
       }
     }));
@@ -937,7 +970,7 @@
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
   const PARTY_COLORS = ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#00ffff', '#ff00ff', '#ffffff'];
-  const FIRE_COLORS = ['#880000', '#bb0000', '#dd1100', '#ff2200', '#ff4400', '#ff6600', '#ff8800', '#ffaa00', '#ffcc00', '#ffdd22', '#ffee55'];
+  const FLOWER_COLORS = ['#ff66cc', '#ff5555', '#cc88ff', '#ffaa33'];
   const FX_FRAMES = 66;    // about five and a half seconds
   const FX_FRAME_MS = 83;  // 12 frames a second, choppy like an old GIF
   const fxCanvas = document.getElementById('fx');
@@ -959,7 +992,7 @@
     const c = fxCanvas.getContext('2d');
     c.imageSmoothingEnabled = false; // keep the pixels crisp
     fxCanvas.style.display = 'block';
-    const drawFrame = dead ? deadScene(c, w, h) : aliveScene(c, w, h);
+    const drawFrame = dead ? rainScene(c, w, h) : aliveScene(c, w, h);
     let frame = 0;
     const tick = () => {
       if (frame >= FX_FRAMES) { stopEffects(); return; }
@@ -991,39 +1024,141 @@
     return list;
   }
 
-  // Flames along the bottom, with chomping skulls and tombstones raining down
-  function deadScene(c, w, h) {
-    const fh = Math.round(Math.min(h * 0.3, 60));
-    const heat = new Float32Array(w * fh);
-    const hottest = FIRE_COLORS.length;
-    const cooling = hottest / (fh * 0.55) * 2; // most flames burn out before the top
-    const fallers = makeFallers(w, h, Math.max(6, Math.round(w / 24)), [spriteSheet('skull'), spriteSheet('skull'), spriteSheet('tomb')]);
-    return (frame, ending) => {
-      fallers.forEach(f => {
-        f.y += f.speed;
-        if (f.y > h && !ending) f.y = -20 - Math.random() * 30;
-        drawSprite(c, f.sheet, Math.floor((frame + f.phase) / 3), f.x + ((frame + f.phase) % 8 < 4 ? 0 : 2), f.y);
-      });
-      for (let x = 0; x < w; x++) heat[(fh - 1) * w + x] = ending ? 0 : hottest;
-      for (let pass = 0; pass < 3; pass++) {
-        for (let y = 1; y < fh; y++) {
-          for (let x = 0; x < w; x++) {
-            const drift = Math.floor(Math.random() * 3) - 1;
-            const cool = Math.random() * cooling;
-            const to = (y - 1) * w + Math.min(w - 1, Math.max(0, x + drift));
-            heat[to] = Math.max(0, heat[y * w + x] - cool);
-          }
-        }
+  // A lumpy gray rain cloud, drawn from overlapping circles
+  function cloudSheet() {
+    if (spriteCache.cloud) return spriteCache.cloud;
+    const w = 40, h = 19;
+    const lumps = [[9, 12, 6], [18, 8, 7], [27, 10, 7], [33, 13, 5]];
+    const inside = (x, y) => y >= 0 && y <= 17 && (lumps.some(l => (x - l[0]) * (x - l[0]) + (y - l[1]) * (y - l[1]) <= l[2] * l[2]));
+    const image = document.createElement('canvas');
+    image.width = w;
+    image.height = h;
+    const c = image.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (inside(x, y)) c.fillStyle = y < 7 ? '#ffffff' : y < 12 ? '#e4e4ee' : '#c4c4d8';
+        else if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) c.fillStyle = '#000000';
+        else continue;
+        c.fillRect(x, y, 1, 1);
       }
-      for (let y = 0; y < fh; y++) {
-        for (let x = 0; x < w; x++) {
-          const level = Math.ceil(heat[y * w + x]) - 1;
-          if (level < 0) continue;
-          c.fillStyle = FIRE_COLORS[level];
-          c.fillRect(x, h - fh + y, 1, 1);
+    }
+    return (spriteCache.cloud = { image: image, w: w, h: h, frames: 1 });
+  }
+
+  // Rain clouds roll in while flowers wilt and smileys cry in a rising puddle
+  function rainScene(c, w, h) {
+    const cloud = cloudSheet();
+    const clouds = [];
+    const count = Math.ceil(w / 26) + 1;
+    for (let i = 0; i < count; i++) {
+      clouds.push({ x: i * 26 - 14, y: i % 2 ? -5 : 1, from: i < count / 2 ? -1 : 1 });
+    }
+    const drops = [];
+    for (let i = 0; i < Math.round(w * 0.55); i++) {
+      drops.push({ x: Math.random() * (w + 20), y: -Math.random() * h, speed: 7 + Math.random() * 4, color: pick(['#3399ff', '#66bbff', '#0066dd']) });
+    }
+    const sad = spriteSheet('sad');
+    const slots = Math.max(5, Math.round(w / 22));
+    const row = [];
+    for (let i = 0; i < slots; i++) {
+      row.push({ x: (i + 0.5) * w / slots - 8, flower: i % 2 === 0 ? spriteSheet('flower', FLOWER_COLORS[(i / 2) % FLOWER_COLORS.length]) : null });
+    }
+    return (frame, ending) => {
+      const left = FX_FRAMES - frame;
+      const away = Math.max(0, 8 - frame, 8 - left) / 8; // 1 is off screen, 0 is in place
+      drops.forEach(d => {
+        d.y += d.speed;
+        d.x -= 1;
+        if (d.y > h - 3) {
+          if (d.y < h + 12 && d.x > 0) { // little splash
+            c.fillStyle = '#99ddff';
+            c.fillRect(Math.round(d.x) - 2, h - 5, 1, 1);
+            c.fillRect(Math.round(d.x) + 2, h - 5, 1, 1);
+          }
+          if (!ending) { d.y = 8 - Math.random() * 14; d.x = Math.random() * (w + 20); }
+          return;
         }
+        c.fillStyle = d.color;
+        c.fillRect(Math.round(d.x), Math.round(d.y), 1, 2);
+        c.fillRect(Math.round(d.x) - 1, Math.round(d.y) + 2, 1, 2);
+      });
+      const drift = Math.floor(frame / 4) % 4;
+      clouds.forEach((k, i) => {
+        drawSprite(c, cloud, 0, k.x + (i % 2 ? drift : 3 - drift) + k.from * away * w * 0.7, k.y - away * 8);
+      });
+      const stage = frame < 16 ? 0 : frame < 32 ? 1 : 2;
+      const sink = Math.round(away * 24);
+      row.forEach((r, i) => {
+        if (r.flower) drawSprite(c, r.flower, stage, r.x, h - 20 + sink);
+        else drawSprite(c, sad, Math.floor((frame + i * 2) / 5), r.x, h - 21 + sink);
+      });
+      const water = Math.round(Math.min(4, frame / 12) * (1 - away));
+      for (let x = 0; x < w; x++) {
+        const wave = (Math.floor(x / 4) + Math.floor(frame / 3)) % 2;
+        c.fillStyle = '#3399ff';
+        c.fillRect(x, h - water, 1, water);
+        if (water) { c.fillStyle = '#99ddff'; c.fillRect(x, h - water - wave, 1, 1); }
       }
     };
+  }
+
+  // Heart monitor behind the headline: it beats across the screen, then goes flat.
+  // Blue drips fall off the letters.
+  const monitor = document.getElementById('monitor');
+  let monitorTimer = null;
+
+  function stopMonitor() {
+    clearInterval(monitorTimer);
+    monitorTimer = null;
+    monitor.style.display = 'none';
+  }
+
+  function startMonitor() {
+    stopMonitor();
+    monitor.style.display = 'block';
+    const scale = 2;
+    const w = monitor.width = Math.ceil(monitor.clientWidth / scale);
+    const h = monitor.height = Math.ceil(monitor.clientHeight / scale);
+    const c = monitor.getContext('2d');
+    const headline = document.getElementById('verdictHeadline');
+    // The line rests just under the headline, so the letters stay easy to read
+    const base = Math.round((headline.offsetTop + headline.offsetHeight + 13) / scale);
+    const beat = [0, 0, -2, -4, -5, -4, -2, 0, 0, 0, 3, -8, -19, -27, -19, -8, 4, 9, 4, 0, 0, 0, -2, -4, -6, -6, -4, -2, 0];
+    const gap = Math.max(beat.length + 12, Math.round(w / 4));
+    // Beats fill the first screenful. Everything after that is flat.
+    const heightAt = x => (x < w - beat.length && x % gap < beat.length) ? beat[x % gap] : 0;
+    const drips = [];
+    const textLeft = headline.offsetLeft + headline.offsetWidth * 0.12, textWidth = headline.offsetWidth * 0.76;
+    const letters = Math.round((headline.offsetTop + headline.offsetHeight * 0.85) / scale);
+    for (let i = 0; i < 9; i++) drips.push({ x: Math.round((textLeft + (i + 0.5) * textWidth / 9) / scale), y: letters - i * 7 % 23 });
+    const draw = (scroll, head) => {
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = '#00dd00';
+      for (let x = 1; x < head; x++) {
+        const a = base + heightAt(x + scroll - 1), b = base + heightAt(x + scroll);
+        c.fillRect(x, Math.min(a, b), 1, Math.abs(a - b) + 1);
+      }
+    };
+    if (calmMotion) { draw(Math.round(w * 0.6), w); return; }
+    const speed = w / 28; // about two seconds of beats, then two seconds to go flat
+    let step = 0;
+    monitorTimer = setInterval(() => {
+      const travelled = Math.round(step * speed);
+      const head = Math.min(w, travelled);
+      const scroll = Math.min(w, Math.max(0, travelled - w));
+      draw(scroll, head);
+      if (step % 8 < 5) { // blinking dot at the leading edge
+        c.fillStyle = '#ccffcc';
+        c.fillRect(Math.min(w - 4, head - 1), base + heightAt(head - 1 + scroll) - 2, 4, 4);
+      }
+      c.fillStyle = '#66ccff';
+      drips.forEach(d => {
+        d.y += 2;
+        if (d.y > h) d.y = letters;
+        if (d.y >= letters) c.fillRect(d.x, d.y, 2, 4);
+      });
+      step++;
+    }, FX_FRAME_MS);
   }
 
   // Fireworks and confetti, with spinning stars and smileys in sunglasses
@@ -1359,6 +1494,7 @@
     searchBtn.disabled = true;
     primeSound(); // must happen during the tap, before any waiting
     stopEffects();
+    stopMonitor();
     if (window.matchMedia && matchMedia('(pointer: coarse)').matches) nameInput.blur(); // put the keyboard away
     hideAll();
     show('loading');
@@ -1485,13 +1621,13 @@
 
     showPhoto(page);
     document.getElementById('photoFrame').className = cls;
-    setSideSprites(verdict.dead ? 'skull' : 'smiley');
+    setSideSprites(verdict.dead ? 'sad' : 'smiley');
     document.getElementById('verdictRibbon').textContent = verdict.dead
       ? '★ R.I.P. ★ GONE BUT NOT FORGOTTEN ★ R.I.P. ★'
       : '★ STILL KICKING!!! ★ WOOHOO!!! ★ PARTY ON!!! ★';
 
     const badge = document.getElementById('statusBadge');
-    badge.textContent = verdict.dead ? '☠ DECEASED ☠' : '♥ LIVING ♥';
+    badge.textContent = verdict.dead ? '☔ DECEASED ☔' : '♥ LIVING ♥';
     badge.className = cls;
 
     const headline = document.getElementById('verdictHeadline');
@@ -1526,6 +1662,7 @@
     show('resultCard');
     bringIntoView('resultCard');
     startEffects(verdict.dead);
+    if (verdict.dead) startMonitor();
 
     if (verdict.dead) playDeadSound();
     else playAliveSound();

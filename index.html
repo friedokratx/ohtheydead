@@ -627,6 +627,11 @@
     .verdict-ribbon .marquee-inner { padding-left: 0; }
   }
 </style>
+<!-- Visitor stats: https://friedokra.goatcounter.com. No cookies. Only counts the real site, not test copies. -->
+<script>
+  window.goatcounter = { path: '/', no_onload: !/^(www\.)?ohtheydead\.com$/.test(location.hostname) };
+</script>
+<script data-goatcounter="https://friedokra.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 
@@ -1219,6 +1224,9 @@
   const COUNTER_API = 'https://abacus.jasoncameron.dev/';
   const COUNTER_ID = '/ohtheydead.com/visits';
 
+  // True on the real site, false for copies opened anywhere else
+  const isLiveSite = /^(www\.)?ohtheydead\.com$/.test(location.hostname);
+
   async function updateCounter() {
     const now = new Date();
     const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
@@ -1227,8 +1235,6 @@
       lastCounted = localStorage.getItem('ohTheyDeadLastCounted');
       localStorage.removeItem('ohTheyDeadHits'); // left over from the old pretend counter
     } catch(e) {}
-    // Only count visits to the real site, not copies opened from a computer
-    const isLiveSite = /^(www\.)?ohtheydead\.com$/.test(location.hostname);
     const shouldCount = isLiveSite && lastCounted !== day;
     try {
       const res = await fetch(COUNTER_API + (shouldCount ? 'hit' : 'get') + COUNTER_ID);
@@ -1245,6 +1251,18 @@
     }
   }
   updateCounter();
+
+  // ===== Lookup stats =====
+  // Tells GoatCounter which celebrity came up. Never sends what was typed, since
+  // that could be a private person's name. Does nothing if the stats script is blocked.
+  function recordLookup(name, title) {
+    if (!isLiveSite) return;
+    try {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: name, title: title, event: true });
+      }
+    } catch(e) {}
+  }
 
   // ===== Page helpers =====
   const nameInput = document.getElementById('nameInput');
@@ -1538,6 +1556,7 @@
           : 'Who did you mean?';
         return () => { showPeople('pickPanel', heading, found.people); show('pickPanel'); bringIntoView('pickPanel'); };
       }
+      recordLookup('(no person found)', 'Lookup that did not find anyone');
       return () => showError(isThing
         ? '"' + found.exact.title + '" isn\'t a person. Try a celebrity\'s name'
         : 'Could not find a person named "' + typed + '"');
@@ -1663,6 +1682,8 @@
     bringIntoView('resultCard');
     startEffects(verdict.dead);
     if (verdict.dead) startMonitor();
+
+    recordLookup(title, verdict.dead ? 'Oh they dead' : 'Oh they not dead');
 
     if (verdict.dead) playDeadSound();
     else playAliveSound();
